@@ -5,3 +5,4 @@ Deterministic OpenCV preprocessing, Vision Routing, and zero-shot OWLv2 scene an
 ## Progress Log
 - **Day 1:** Workspace initialization and system architecture specification (docs/day1_architecture.md).
 - **Day 2:** Isolated Python virtual environment and deterministic OpenCV preprocessing pipeline (src/day2_preprocess.py).
+- **Day 3:** CPU-optimized zero-shot disaster detector (src/day3_owlv2_detector.py) powered by google/owlv2-base-patch16.
