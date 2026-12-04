@@ -4,3 +4,4 @@ Deterministic OpenCV preprocessing, Vision Routing, and zero-shot OWLv2 scene an
 
 ## Progress Log
 - **Day 1:** Workspace initialization and system architecture specification (docs/day1_architecture.md).
+- **Day 2:** Isolated Python virtual environment and deterministic OpenCV preprocessing pipeline (src/day2_preprocess.py).
