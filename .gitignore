@@ -1,0 +1,19 @@
+﻿# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Model weights & large datasets (never push to Git)
+*.pt
+*.pth
+*.onnx
+*.bin
+data/
+outputs/
+
+# Local databases & OS files
+*.db
+*.sqlite3
+.DS_Store
+Thumbs.db
