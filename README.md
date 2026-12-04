@@ -7,3 +7,4 @@ Deterministic OpenCV preprocessing, Vision Routing, and zero-shot OWLv2 scene an
 - **Day 2:** Isolated Python virtual environment and deterministic OpenCV preprocessing pipeline (src/day2_preprocess.py).
 - **Day 3:** CPU-optimized zero-shot disaster detector (src/day3_owlv2_detector.py) powered by google/owlv2-base-patch16.
 - **Day 4:** Production zero-shot engine (src/day4_vajra_engine.py) with class-aware NMS deduplication, cached text tokens, and offline SQLite incident persistence.
+- **Day 5:** Offline responder vision console & FastAPI inference service (src/day5_dashboard_api.py) backed by SQLite telemetry.
