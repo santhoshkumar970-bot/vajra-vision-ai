@@ -19,3 +19,6 @@ outputs/
 Thumbs.db
 
 *.pt
+
+data/incoming_feed/*
+data/processed_feed/*

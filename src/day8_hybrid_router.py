@@ -191,7 +191,7 @@ class VajraHybridRouterEngine(VajraStreamEngine):
 
 app = FastAPI(title="VAJRA Engine 2 — Hybrid Vision Router Console v3", version="3.0.0")
 app.mount("/outputs", StaticFiles(directory=str(OUTPUT_DIR)), name="outputs")
-router_engine = VajraHybridRouterEngine(db_path=str(DB_PATH))
+router_engine = VajraHybridRouterEngine(db_path=str(DB_PATH)) if __name__ == "__main__" else None
 
 
 @app.get("/healthz")
