@@ -12,6 +12,13 @@ def export_shift_csv(db_path: Path = DB_PATH, csv_out: Path = CSV_OUT) -> int:
         raise FileNotFoundError(f"Database not found: {db_path}")
 
     with sqlite3.connect(db_path) as conn:
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(frame_events)").fetchall()}
+        if "acknowledged" not in cols:
+            conn.execute("ALTER TABLE frame_events ADD COLUMN acknowledged INTEGER NOT NULL DEFAULT 0")
+        if "prompts_used" not in cols:
+            conn.execute("ALTER TABLE frame_events ADD COLUMN prompts_used TEXT DEFAULT ''")
+        conn.commit()
+
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
             """
