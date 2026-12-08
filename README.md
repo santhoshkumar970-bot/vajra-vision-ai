@@ -13,3 +13,4 @@ Deterministic OpenCV preprocessing, Vision Routing, and zero-shot OWLv2 scene an
 - **Day 8:** Two-tier hybrid Vision Router (src/day8_hybrid_router.py) combining fast CPU YOLOv11n screening with zero-shot OWLv2 escalation and one-click shift CSV export.
 - **Day 9:** Autonomous background watch-folder ingestion daemon (data/incoming_feed/), live KPI telemetry API (/api/metrics), and auto-refreshing responder console (src/day9_watcher_telemetry.py).
 - **Day 10:** Offline pytest integration suite (	ests/test_vajra_pipeline.py) and final technical handoff report (docs/final_report.md).
+- **Day 11:** Motion-gated live camera/RTSP/video stream feeder with queue backpressure (src/day11_live_feeder.py) and one-click field launcher (launch_vajra.ps1).

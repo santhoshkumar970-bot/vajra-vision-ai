@@ -73,3 +73,31 @@ def test_sqlite_alert_store_and_csv_export(tmp_path: Path):
     assert rows[0]["source_file"] == "sector_north.jpg"
     assert rows[0]["severity"] == "CRITICAL"
     assert "flood water:0.42" in rows[0]["detected_hazards"]
+
+def test_live_feeder_synthetic_video(tmp_path: Path, monkeypatch):
+    import day11_live_feeder as feeder
+
+    # Create a tiny synthetic 4-frame MP4 with sharp alternating patterns
+    video_path = tmp_path / "synthetic_drone.mp4"
+    writer = cv2.VideoWriter(
+        str(video_path), cv2.VideoWriter_fourcc(*"mp4v"), 10.0, (320, 240)
+    )
+    for i in range(4):
+        frame = np.zeros((240, 320, 3), dtype=np.uint8)
+        cv2.rectangle(frame, (20 + i * 40, 30), (120 + i * 40, 180), (255, 255, 255), -1)
+        cv2.line(frame, (0, i * 50), (319, 239), (0, 200, 255), 3)
+        writer.write(frame)
+    writer.release()
+
+    feed_out = tmp_path / "incoming_feed"
+    monkeypatch.setattr(feeder, "INCOMING_DIR", feed_out)
+
+    emitted = feeder.run_live_feeder(
+        source=str(video_path),
+        interval_sec=0.0,
+        motion_threshold=1.0,
+        max_queue=5,
+        max_frames=2,
+    )
+    assert emitted == 2
+    assert len(list(feed_out.glob("stream_*.jpg"))) == 2
