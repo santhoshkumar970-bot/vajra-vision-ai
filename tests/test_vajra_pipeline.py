@@ -101,3 +101,32 @@ def test_live_feeder_synthetic_video(tmp_path: Path, monkeypatch):
     )
     assert emitted == 2
     assert len(list(feed_out.glob("stream_*.jpg"))) == 2
+
+def test_sqlite_wal_and_processed_feed_retention(tmp_path: Path):
+    import os
+    import time
+    from day12_production_router import enable_sqlite_wal, purge_old_processed_files
+
+    db_file = tmp_path / "wal_test.db"
+    VajraAlertStore(db_path=str(db_file))
+    enable_sqlite_wal(db_file)
+
+    with sqlite3.connect(db_file) as conn:
+        mode = conn.execute("PRAGMA journal_mode;").fetchone()[0]
+    assert mode.lower() == "wal"
+
+    feed_dir = tmp_path / "processed_feed"
+    feed_dir.mkdir()
+    old_file = feed_dir / "old_frame.jpg"
+    fresh_file = feed_dir / "fresh_frame.jpg"
+    old_file.write_bytes(b"old")
+    fresh_file.write_bytes(b"fresh")
+
+    # Backdate old_file by 48 hours
+    old_ts = time.time() - (48 * 3600)
+    os.utime(old_file, (old_ts, old_ts))
+
+    removed = purge_old_processed_files(feed_dir, max_age_hours=24.0)
+    assert removed == 1
+    assert not old_file.exists()
+    assert fresh_file.exists()

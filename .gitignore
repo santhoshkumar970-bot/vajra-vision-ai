@@ -22,3 +22,6 @@ Thumbs.db
 
 data/incoming_feed/*
 data/processed_feed/*
+
+models/*.onnx
+models/*.pt
