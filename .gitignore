@@ -17,3 +17,5 @@ outputs/
 *.sqlite3
 .DS_Store
 Thumbs.db
+
+*.pt

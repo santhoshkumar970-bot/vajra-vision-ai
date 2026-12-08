@@ -258,7 +258,7 @@ class VajraStreamEngine(VajraProductionEngine):
 
 app = FastAPI(title="VAJRA Engine 2 — Responder Vision Console v2", version="2.0.0")
 app.mount("/outputs", StaticFiles(directory=str(OUTPUT_DIR)), name="outputs")
-engine = VajraStreamEngine(db_path=str(DB_PATH))
+engine = VajraStreamEngine(db_path=str(DB_PATH)) if __name__ == "__main__" else None
 
 
 @app.get("/healthz")
