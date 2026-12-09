@@ -130,3 +130,35 @@ def test_sqlite_wal_and_processed_feed_retention(tmp_path: Path):
     assert removed == 1
     assert not old_file.exists()
     assert fresh_file.exists()
+
+def test_spatial_sector_inference_and_geojson_export(tmp_path: Path):
+    from day13_spatial_command import (
+        attach_spatial_metadata,
+        build_geojson_feature_collection,
+        infer_sector_from_filename,
+    )
+
+    assert infer_sector_from_filename("drone_sector_north_04.jpg") == "SECTOR-NORTH"
+    assert infer_sector_from_filename("cam-sector-east.png") == "SECTOR-EAST"
+    assert infer_sector_from_filename("random_capture.jpg") == "UNASSIGNED"
+
+    db_file = tmp_path / "spatial_test.db"
+    store = VajraAlertStore(db_path=str(db_file))
+    ev_id = store.log_event(
+        {
+            "source_file": "drone_sector_north_04.jpg",
+            "status": "ANALYZED",
+            "quality_gate": {"sharpness_score": 980.0, "mean_brightness": 110.0},
+            "inference_latency_ms": 9400.0,
+            "detections": [{"label": "collapsed debris", "confidence": 0.39, "bbox_xyxy": [5, 5, 100, 100]}],
+        }
+    )
+    attach_spatial_metadata(db_file, ev_id, sector_id="SECTOR-NORTH")
+
+    fc = build_geojson_feature_collection(db_file, sector_filter="SECTOR-NORTH")
+    assert fc["type"] == "FeatureCollection"
+    assert len(fc["features"]) == 1
+    feat = fc["features"][0]
+    assert feat["geometry"]["type"] == "Point"
+    assert feat["properties"]["sector_id"] == "SECTOR-NORTH"
+    assert feat["properties"]["severity"] == "CRITICAL"
