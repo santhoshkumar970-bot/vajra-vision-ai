@@ -43,6 +43,10 @@ def ensure_spatial_schema(db_path: Path) -> None:
             conn.execute("ALTER TABLE frame_events ADD COLUMN sector_id TEXT DEFAULT 'UNASSIGNED'")
         if "latitude" not in cols:
             conn.execute("ALTER TABLE frame_events ADD COLUMN latitude REAL")
+        if "acknowledged" not in cols:
+            conn.execute("ALTER TABLE frame_events ADD COLUMN acknowledged INTEGER NOT NULL DEFAULT 0")
+        if "prompts_used" not in cols:
+            conn.execute("ALTER TABLE frame_events ADD COLUMN prompts_used TEXT DEFAULT ''")
         if "longitude" not in cols:
             conn.execute("ALTER TABLE frame_events ADD COLUMN longitude REAL")
         conn.commit()
@@ -611,3 +615,4 @@ def dashboard_ui():
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="127.0.0.1", port=8000)
+
