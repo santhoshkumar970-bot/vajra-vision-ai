@@ -17,3 +17,4 @@ Deterministic OpenCV preprocessing, Vision Routing, and zero-shot OWLv2 scene an
 - **Day 12:** Pluggable custom hazard Tier-1 fast routing (models/yolo11n_fire_smoke.onnx), SQLite WAL mode, 24h processed-feed retention cleanup, and tactical UI hazard presets (src/day12_production_router.py).
 - **Day 13:** Spatial sector inference/tagging, RFC 7946 GeoJSON incident export (/api/export/geojson), and sector-filtered GIS triage console (src/day13_spatial_command.py).
 - **Day 14:** Offline-bundled Leaflet.js tactical incident map with severity markers, click-to-acknowledge popups, and local vendor assets (src/day14_tactical_map.py).
+- **Day 15:** Multi-node cross-engine ingestion bridge (POST /api/ingest/node, GET /api/nodes) and zero-ML sender client (src/day15_intern1_node_client.py) for Intern 1 + Intern 2 integration.

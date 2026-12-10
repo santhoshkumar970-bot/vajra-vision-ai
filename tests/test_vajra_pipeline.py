@@ -176,3 +176,59 @@ def test_day14_tactical_map_assets_and_routes():
     body = res.json()
     assert body["engine"] == "VajraTacticalMap-v7"
     assert body["offline_leaflet_bundled"] is True
+
+def test_day15_node_ingest_bridge(tmp_path: Path, monkeypatch):
+    import base64
+    from fastapi.testclient import TestClient
+    import day13_spatial_command as day13
+    import day15_team_bridge as day15
+
+    db_file = tmp_path / "team_bridge.db"
+    store = VajraAlertStore(db_path=str(db_file))
+    monkeypatch.setattr(day13, "DB_PATH", db_file)
+    monkeypatch.setattr(day15, "DB_PATH", db_file)
+    monkeypatch.setattr(day15, "UPLOAD_DIR", tmp_path)
+
+    class StubRouter:
+        def __init__(self):
+            self.store = store
+            self.fast_model_path = "yolo11n.pt"
+
+        def route_and_analyze(self, image_path, prompts=None, route_mode="AUTO_HYBRID"):
+            ev_id = self.store.log_event(
+                {
+                    "source_file": Path(image_path).name,
+                    "status": "ANALYZED",
+                    "quality_gate": {"sharpness_score": 850.0, "mean_brightness": 115.0},
+                    "inference_latency_ms": 95.0,
+                    "detections": [],
+                }
+            )
+            return {"event_id": ev_id, "status": "ANALYZED", "max_severity": "CLEAR"}
+
+    monkeypatch.setattr(day13, "router_engine", StubRouter())
+
+    img = np.zeros((120, 160, 3), dtype=np.uint8)
+    _, buf = cv2.imencode(".jpg", img)
+    b64_str = base64.b64encode(buf.tobytes()).decode("ascii")
+
+    client = TestClient(day15.app)
+    res = client.post(
+        "/api/ingest/node",
+        json={
+            "node_id": "INTERN1-DRONE-01",
+            "filename": "north_pass.jpg",
+            "image_base64": b64_str,
+            "sector_id": "SECTOR-NORTH",
+            "latitude": 13.1701,
+            "longitude": 80.2590,
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["node_id"] == "INTERN1-DRONE-01"
+    assert body["sector_id"] == "SECTOR-NORTH"
+
+    nodes_res = client.get("/api/nodes").json()
+    assert len(nodes_res["nodes"]) == 1
+    assert nodes_res["nodes"][0]["node_id"] == "INTERN1-DRONE-01"
