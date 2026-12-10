@@ -16,3 +16,4 @@ Deterministic OpenCV preprocessing, Vision Routing, and zero-shot OWLv2 scene an
 - **Day 11:** Motion-gated live camera/RTSP/video stream feeder with queue backpressure (src/day11_live_feeder.py) and one-click field launcher (launch_vajra.ps1).
 - **Day 12:** Pluggable custom hazard Tier-1 fast routing (models/yolo11n_fire_smoke.onnx), SQLite WAL mode, 24h processed-feed retention cleanup, and tactical UI hazard presets (src/day12_production_router.py).
 - **Day 13:** Spatial sector inference/tagging, RFC 7946 GeoJSON incident export (/api/export/geojson), and sector-filtered GIS triage console (src/day13_spatial_command.py).
+- **Day 14:** Offline-bundled Leaflet.js tactical incident map with severity markers, click-to-acknowledge popups, and local vendor assets (src/day14_tactical_map.py).

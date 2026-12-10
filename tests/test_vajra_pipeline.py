@@ -162,3 +162,17 @@ def test_spatial_sector_inference_and_geojson_export(tmp_path: Path):
     assert feat["geometry"]["type"] == "Point"
     assert feat["properties"]["sector_id"] == "SECTOR-NORTH"
     assert feat["properties"]["severity"] == "CRITICAL"
+
+def test_day14_tactical_map_assets_and_routes():
+    from fastapi.testclient import TestClient
+    import day14_tactical_map as day14
+
+    assert Path("static/vendor/leaflet.js").exists()
+    assert Path("static/vendor/leaflet.css").exists()
+
+    client = TestClient(day14.app)
+    res = client.get("/healthz")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["engine"] == "VajraTacticalMap-v7"
+    assert body["offline_leaflet_bundled"] is True
