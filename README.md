@@ -19,3 +19,4 @@ Deterministic OpenCV preprocessing, Vision Routing, and zero-shot OWLv2 scene an
 - **Day 14:** Offline-bundled Leaflet.js tactical incident map with severity markers, click-to-acknowledge popups, and local vendor assets (src/day14_tactical_map.py).
 - **Day 15:** Multi-node cross-engine ingestion bridge (POST /api/ingest/node, GET /api/nodes) and zero-ML sender client (src/day15_intern1_node_client.py) for Intern 1 + Intern 2 integration.
 - **Day 16:** Live multi-node fleet telemetry bar with ONLINE/STALE heartbeats (src/day16_fleet_command.py) and zero-ML continuous folder sync daemon (src/day16_intern1_daemon.py) for Intern 1.
+- **Day 17:** SQLite-persisted edge node registry (edge_nodes) and automated Markdown command shift briefing generator (GET /api/report/briefing, src/day17_command_briefing.py).

@@ -270,3 +270,44 @@ def test_day16_fleet_heartbeat_and_sync_daemon(tmp_path: Path, monkeypatch):
     assert count == 1
     assert not sample.exists()
     assert len(list(sent.glob("*sector_south_01.jpg"))) == 1
+
+def test_day17_persistent_nodes_and_markdown_briefing(tmp_path: Path, monkeypatch):
+    from fastapi.testclient import TestClient
+    import day13_spatial_command as day13
+    import day17_command_briefing as day17
+
+    db_file = tmp_path / "briefing_test.db"
+    store = VajraAlertStore(db_path=str(db_file))
+    ev_id = store.log_event(
+        {
+            "source_file": "sector_west_fire.jpg",
+            "status": "ANALYZED",
+            "quality_gate": {"sharpness_score": 910.0, "mean_brightness": 105.0},
+            "inference_latency_ms": 115.0,
+            "detections": [{"label": "fire flames", "confidence": 0.62, "bbox_xyxy": [10, 10, 90, 90]}],
+        }
+    )
+    day13.attach_spatial_metadata(db_file, ev_id, sector_id="SECTOR-WEST")
+
+    monkeypatch.setattr(day13, "DB_PATH", db_file)
+    monkeypatch.setattr(day17, "DB_PATH", db_file)
+
+    client = TestClient(day17.app)
+    hb = client.post(
+        "/api/nodes/heartbeat",
+        json={"node_id": "INTERN1-DRONE-WEST", "sector_id": "SECTOR-WEST", "source_type": "RTSP"},
+    )
+    assert hb.status_code == 200
+
+    # Verify persisted SQLite node query
+    nodes = day17.get_persisted_nodes(db_file)
+    assert len(nodes) == 1
+    assert nodes[0]["node_id"] == "INTERN1-DRONE-WEST"
+
+    # Verify Markdown shift briefing generation
+    brief_res = client.get("/api/report/briefing?sector=ALL")
+    assert brief_res.status_code == 200
+    md = brief_res.text
+    assert "VAJRA Engine 2 — Offline Tactical Shift Briefing" in md
+    assert "SECTOR-WEST" in md
+    assert "INTERN1-DRONE-WEST" in md
