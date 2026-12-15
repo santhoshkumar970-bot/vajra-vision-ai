@@ -347,3 +347,66 @@ def test_day18_lan_api_key_guard_and_audit_log(tmp_path: Path, monkeypatch):
     assert len(audit_entries) >= 1
     assert audit_entries[0]["actor"] == "INTERN1-SECURE-01"
     assert audit_entries[0]["action"] == "NODE_HEARTBEAT"
+
+def test_day19_evidence_zip_and_resilient_outbox(tmp_path: Path, monkeypatch):
+    import io
+    import zipfile
+    from fastapi.testclient import TestClient
+    import day13_spatial_command as day13
+    import day17_command_briefing as day17
+    import day18_secure_command as day18
+    import day19_resilient_bundle as day19
+    import day19_intern1_daemon as rdaemon
+
+    db_file = tmp_path / "bundle_test.db"
+    out_dir = tmp_path / "outputs"
+    out_dir.mkdir()
+
+    store = VajraAlertStore(db_path=str(db_file))
+    ev_id = store.log_event(
+        {
+            "source_file": "sector_east_flood.jpg",
+            "status": "ANALYZED",
+            "quality_gate": {"sharpness_score": 890.0, "mean_brightness": 112.0},
+            "inference_latency_ms": 140.0,
+            "detections": [{"label": "flood water", "confidence": 0.51, "bbox_xyxy": [12, 12, 88, 88]}],
+        }
+    )
+    day13.attach_spatial_metadata(db_file, ev_id, sector_id="SECTOR-EAST")
+
+    # Create matching annotated image
+    ann_img = np.zeros((80, 80, 3), dtype=np.uint8)
+    cv2.imwrite(str(out_dir / "day4_sector_east_flood_annotated.jpg"), ann_img)
+
+    monkeypatch.setattr(day13, "DB_PATH", db_file)
+    monkeypatch.setattr(day17, "DB_PATH", db_file)
+    monkeypatch.setattr(day18, "DB_PATH", db_file)
+    monkeypatch.setattr(day19, "DB_PATH", db_file)
+    monkeypatch.setattr(day19, "OUTPUT_DIR", out_dir)
+
+    client = TestClient(day19.app)
+    zip_res = client.get("/api/export/bundle.zip?sector=ALL")
+    assert zip_res.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(zip_res.content), "r") as zf:
+        names = set(zf.namelist())
+        assert "vajra_shift_briefing.md" in names
+        assert "vajra_incidents.geojson" in names
+        assert "vajra_shift_report.csv" in names
+        assert "audit_trail.json" in names
+        assert "annotated_frames/day4_sector_east_flood_annotated.jpg" in names
+
+    # Verify resilient daemon retains buffered frames when network is down
+    outbox = tmp_path / "outbox"
+    sent = tmp_path / "sent"
+    outbox.mkdir()
+    buffered = outbox / "offline_frame.jpg"
+    cv2.imwrite(str(buffered), ann_img)
+
+    def fail_post(*args, **kwargs):
+        raise ConnectionError("Simulated Wi-Fi drop")
+
+    monkeypatch.setattr(rdaemon, "post_json", fail_post)
+    pushed, healthy = rdaemon.sync_folder_resilient("http://127.0.0.1:8000", outbox, sent, "INTERN1-01", "SECTOR-EAST")
+    assert pushed == 0
+    assert healthy is False
+    assert buffered.exists()
