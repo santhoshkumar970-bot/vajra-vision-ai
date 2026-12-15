@@ -232,3 +232,41 @@ def test_day15_node_ingest_bridge(tmp_path: Path, monkeypatch):
     nodes_res = client.get("/api/nodes").json()
     assert len(nodes_res["nodes"]) == 1
     assert nodes_res["nodes"][0]["node_id"] == "INTERN1-DRONE-01"
+
+def test_day16_fleet_heartbeat_and_sync_daemon(tmp_path: Path, monkeypatch):
+    from fastapi.testclient import TestClient
+    import day15_team_bridge as day15
+    import day16_fleet_command as day16
+    import day16_intern1_daemon as daemon
+
+    day15.node_registry.clear()
+    client = TestClient(day16.app)
+
+    hb_res = client.post(
+        "/api/nodes/heartbeat",
+        json={"node_id": "INTERN1-CAM-SOUTH", "sector_id": "SECTOR-SOUTH", "source_type": "WEBCAM"},
+    )
+    assert hb_res.status_code == 200
+
+    nodes = client.get("/api/nodes").json()["nodes"]
+    assert len(nodes) == 1
+    assert nodes[0]["node_id"] == "INTERN1-CAM-SOUTH"
+    assert nodes[0]["online"] is True
+
+    # Verify Intern 1 sync daemon moves pushed files to sent/
+    outbox = tmp_path / "intern1_outbox"
+    sent = tmp_path / "sent"
+    outbox.mkdir()
+    sample = outbox / "sector_south_01.jpg"
+    img = np.zeros((100, 100, 3), dtype=np.uint8)
+    cv2.imwrite(str(sample), img)
+
+    monkeypatch.setattr(
+        daemon,
+        "post_json",
+        lambda url, payload, timeout=60: {"event_id": 99, "max_severity": "ADVISORY"},
+    )
+    count = daemon.sync_folder_once("http://127.0.0.1:8000", outbox, sent, "INTERN1-CAM-SOUTH", "SECTOR-SOUTH")
+    assert count == 1
+    assert not sample.exists()
+    assert len(list(sent.glob("*sector_south_01.jpg"))) == 1
