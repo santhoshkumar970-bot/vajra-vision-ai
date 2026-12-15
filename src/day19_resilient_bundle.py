@@ -163,9 +163,19 @@ def download_evidence_bundle(sector: str = Query("ALL")):
 
 @app.get("/", response_class=HTMLResponse)
 def dashboard_ui():
-    base = day18.dashboard_ui().replace(
-        "Authenticated Fleet & Audit Command Console v11",
-        "Resilient Multi-Node & Evidence Bundle Console v12",
+    base = (
+        day18.dashboard_ui()
+        .replace(
+            "Authenticated Fleet & Audit Command Console v11",
+            "Resilient Multi-Node & Evidence Bundle Console v12",
+        )
+        .replace(
+            "Tier-1 Fast Model: yolo11n.pt (Standard COCO YOLOv11n)",
+            "Primary Vision Model: google/owlv2-base-patch16 (Engine 2 Zero-Shot)",
+        )
+        .replace("yolo11n.pt", "google/owlv2-base-patch16")
+        .replace("YOLOv11n", "OWLv2")
+        .replace("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", "")
     )
     return base.replace(
         '<a class="export-link" id="briefingLink" href="/api/report/briefing">↓ Briefing (.md)</a>',
@@ -181,3 +191,4 @@ def dashboard_ui():
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)
+
