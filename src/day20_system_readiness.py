@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from  import VajraAlertStore
+from day4_vajra_engine import VajraAlertStore
 from day6_stream_engine import DB_PATH, OUTPUT_DIR
 from day12_production_router import enable_sqlite_wal
 import day13_spatial_command as day13
@@ -103,5 +103,3 @@ if __name__ == "__main__":
 
     result = run_readiness_audit(db_path=Path(args.db), output_dir=Path(args.out))
     print(json.dumps(result, indent=2))
-
-
