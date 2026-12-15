@@ -311,3 +311,39 @@ def test_day17_persistent_nodes_and_markdown_briefing(tmp_path: Path, monkeypatc
     assert "VAJRA Engine 2 — Offline Tactical Shift Briefing" in md
     assert "SECTOR-WEST" in md
     assert "INTERN1-DRONE-WEST" in md
+
+def test_day18_lan_api_key_guard_and_audit_log(tmp_path: Path, monkeypatch):
+    from fastapi.testclient import TestClient
+    import day13_spatial_command as day13
+    import day17_command_briefing as day17
+    import day18_secure_command as day18
+
+    db_file = tmp_path / "secure_test.db"
+    VajraAlertStore(db_path=str(db_file))
+    monkeypatch.setattr(day13, "DB_PATH", db_file)
+    monkeypatch.setattr(day17, "DB_PATH", db_file)
+    monkeypatch.setattr(day18, "DB_PATH", db_file)
+    monkeypatch.setattr(day18, "ACTIVE_NODE_KEY", "vajra_test_secret_key")
+
+    client = TestClient(day18.app)
+
+    # Wrong key must be rejected with 401
+    bad_res = client.post(
+        "/api/nodes/heartbeat",
+        headers={"X-VAJRA-Key": "wrong_key"},
+        json={"node_id": "ROGUE-NODE", "sector_id": "SECTOR-NORTH"},
+    )
+    assert bad_res.status_code == 401
+
+    # Valid key succeeds and records an entry in audit_log
+    ok_res = client.post(
+        "/api/nodes/heartbeat",
+        headers={"X-VAJRA-Key": "vajra_test_secret_key"},
+        json={"node_id": "INTERN1-SECURE-01", "sector_id": "SECTOR-NORTH"},
+    )
+    assert ok_res.status_code == 200
+
+    audit_entries = client.get("/api/audit").json()["audit"]
+    assert len(audit_entries) >= 1
+    assert audit_entries[0]["actor"] == "INTERN1-SECURE-01"
+    assert audit_entries[0]["action"] == "NODE_HEARTBEAT"

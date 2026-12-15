@@ -25,3 +25,5 @@ data/processed_feed/*
 
 models/*.onnx
 models/*.pt
+
+.vajra_node_key
