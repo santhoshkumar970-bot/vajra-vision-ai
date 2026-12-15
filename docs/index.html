@@ -1,0 +1,108 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VAJRA Engine 2 — Offline-First Disaster Scene Assessment AI</title>
+  <style>
+    :root { --bg: #0b1120; --card: #131c31; --border: #24324d; --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --ok: #34d399; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 36px 20px 64px; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 28px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; }
+    h1 { margin: 0 0 8px; font-size: 1.95rem; color: #f8fafc; }
+    .subtitle { color: var(--muted); max-width: 680px; margin: 0; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .badge { background: #1e293b; border: 1px solid #334155; color: var(--accent); padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .cta-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+    .btn-primary { background: #2563eb; color: #ffffff; }
+    .btn-secondary { background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .card h2 { margin: 0 0 8px; font-size: 1.08rem; color: #f8fafc; }
+    .card p, .card li { color: var(--muted); font-size: 0.92rem; }
+    ul { padding-left: 18px; margin: 8px 0 0; }
+    pre { background: #060a14; border: 1px solid var(--border); border-radius: 8px; padding: 14px; overflow-x: auto; font-size: 0.84rem; color: #bae6fd; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: #f8fafc; background: #0f172a; }
+    td { color: var(--muted); }
+    .ok { color: var(--ok); font-weight: 700; }
+    footer { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>VAJRA Engine 2 — Disaster Scene Assessment AI</h1>
+        <p class="subtitle">
+          An offline-first, CPU-optimized computer vision &amp; multi-node tactical command system built across a 20-day engineering sprint at Kryptos Infosys.
+        </p>
+        <div class="badges">
+          <span class="badge">Release v13.0.0 (Day 20)</span>
+          <span class="badge">CPU-Only (Intel i5-7300U / 8 GB RAM)</span>
+          <span class="badge">YOLOv11n + OWLv2 Hybrid</span>
+          <span class="badge">Offline Leaflet GIS + GeoJSON</span>
+          <span class="badge">SQLite WAL + X-VAJRA-Key</span>
+        </div>
+      </div>
+      <div class="cta-group">
+        <a class="btn btn-primary" href="https://github.com/santhoshkumar970-bot/vajra-vision-ai" target="_blank" rel="noopener">View GitHub Repository</a>
+        <a class="btn btn-secondary" href="https://github.com/santhoshkumar970-bot/vajra-vision-ai/blob/main/src/day19_resilient_bundle.py" target="_blank" rel="noopener">Command Console v12</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Two-Tier CPU Hybrid Inference</h2>
+        <p>
+          Frames pass through OpenCV Laplacian sharpness gating and LAB CLAHE contrast enhancement before routing to fast Tier-1 <strong>YOLOv11n</strong> (~100 ms) and zero-shot Tier-2 <strong>google/owlv2-base-patch16</strong> for open-vocabulary hazards (fire, thick smoke, flood water, collapsed debris).
+        </p>
+      </div>
+      <div class="card">
+        <h2>Offline GIS &amp; Evidence Packs</h2>
+        <p>
+          Zero-CDN bundled <strong>Leaflet.js</strong> renders severity-coded sector markers directly from RFC 7946 GeoJSON. Responders export shift CSVs, Markdown command briefings, or self-contained <strong>.zip Evidence Packs</strong> with annotated JPEGs.
+        </p>
+      </div>
+      <div class="card">
+        <h2>Multi-Node Store-and-Forward Fleet</h2>
+        <p>
+          Decoupled LAN API (<code>POST /api/ingest/node</code>) protected by <code>X-VAJRA-Key</code> allows edge capture nodes (Intern 1 daemon) to buffer frames offline during Wi-Fi drops and sync automatically with SQLite audit logging.
+        </p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 24px;">
+      <h2>20-Day Engineering Progression</h2>
+      <table>
+        <thead>
+          <tr><th>Phase</th><th>Days</th><th>Key Deliverables</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Core Vision &amp; Quality Gate</strong></td><td>Days 1–5</td><td>Architecture, OpenCV Laplacian blur/brightness gating, LAB CLAHE enhancement, OWLv2 zero-shot detector, NMS fusion</td></tr>
+          <tr><td><strong>Persistence &amp; FastAPI Console</strong></td><td>Days 6–10</td><td>SQLite event store, shift CSV exporter, background watch-folder daemon, interactive dashboard, alert acknowledgement</td></tr>
+          <tr><td><strong>Hybrid Routing &amp; Edge Stream</strong></td><td>Days 11–14</td><td>Motion-gated webcam/RTSP feeder, custom YOLOv11n + OWLv2 router, SQLite WAL mode, spatial sector tagging, offline Leaflet map</td></tr>
+          <tr><td><strong>Multi-Node Fleet &amp; Hardening</strong></td><td>Days 15–20</td><td>Cross-engine JSON webhook, persistent node registry, Markdown shift briefings, <code>X-VAJRA-Key</code> LAN auth, <code>.zip</code> evidence packs, readiness CLI</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Quick Start on Local Workstation</h2>
+      <pre>git clone https://github.com/santhoshkumar970-bot/vajra-vision-ai.git
+cd vajra-vision-ai
+.\.venv\Scripts\Activate.ps1
+python src\day20_system_readiness.py
+.\launch_vajra.ps1   # Opens Tactical Command Console on http://127.0.0.1:8000</pre>
+      <p><span class="ok">✓ 12/12 Offline Integration Tests Passing</span> via <code>pytest -v</code>.</p>
+    </div>
+
+    <footer>
+      Developed by Santhosh Kumar V (Intern 2) • VAJRA Vision AI • Kryptos Infosys
+    </footer>
+  </div>
+</body>
+</html>

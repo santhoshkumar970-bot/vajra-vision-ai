@@ -22,3 +22,4 @@ Deterministic OpenCV preprocessing, Vision Routing, and zero-shot OWLv2 scene an
 - **Day 17:** SQLite-persisted edge node registry (edge_nodes) and automated Markdown command shift briefing generator (GET /api/report/briefing, src/day17_command_briefing.py).
 - **Day 18:** Pre-shared X-VAJRA-Key LAN authentication for upstream node ingestion/control, SQLite operational udit_log, and authenticated Intern 1 sync daemon (src/day18_secure_command.py, src/day18_intern1_daemon.py).
 - **Day 19:** Self-contained offline evidence pack export (GET /api/export/bundle.zip bundling CSV, GeoJSON, Markdown briefing, audit trail, and annotated frames) and fault-tolerant store-and-forward sync daemon (src/day19_resilient_bundle.py, src/day19_intern1_daemon.py).
+- **Day 20 (13.0.0):** Automated system readiness & CPU benchmark CLI (src/day20_system_readiness.py) and static showcase website (docs/index.html) for GitHub Pages / Netlify hosting.

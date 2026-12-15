@@ -410,3 +410,19 @@ def test_day19_evidence_zip_and_resilient_outbox(tmp_path: Path, monkeypatch):
     assert pushed == 0
     assert healthy is False
     assert buffered.exists()
+
+def test_day20_system_readiness_and_showcase_site(tmp_path: Path):
+    from day20_system_readiness import run_readiness_audit
+
+    assert Path("docs/index.html").exists()
+
+    db_file = tmp_path / "readiness.db"
+    out_dir = tmp_path / "outputs"
+    report_file = out_dir / "vajra_readiness_report.json"
+
+    report = run_readiness_audit(db_path=db_file, output_dir=out_dir, report_path=report_file)
+    assert report["status"] == "PASS"
+    assert report["checks"]["sqlite_wal_active"] is True
+    assert report["checks"]["offline_leaflet_bundled"] is True
+    assert report["checks"]["evidence_zip_bytes"] > 0
+    assert report_file.exists()
